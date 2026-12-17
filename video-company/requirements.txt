@@ -1,0 +1,6 @@
+anthropic
+edge-tts
+google-api-python-client
+google-auth-oauthlib
+pyyaml
+pillow

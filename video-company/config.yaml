@@ -1,0 +1,71 @@
+model: claude-sonnet-5-5
+max_retries: 2            # times a step can be sent back before the sector fails
+privacy: private          # private | unlisted | public  (keep private until you trust it)
+platform: youtube
+
+sectors:
+  # Turn a sector on or off with "enabled". For 8-minute videos instead of Shorts,
+  # set cinema_short to false and cinema_long to true.
+  cinema_short:
+    enabled: true
+    name: Movie story (60s Short)
+    channel: main
+    movies: movies.txt
+    brief: &brief Research the story of this movie for viewers who don't speak its language. Get the release year, language, main characters and the setup up to (not including) the major twist. It is an older movie on purpose, so its age is fine.
+    style: &style |
+      Open with the strangest moment of the story, before naming the movie. Then give the movie's name, year and language.
+      Tell the setup like you are telling a friend, in simple English. Stop before the twist and never reveal the ending,
+      including in the title, headings or description. End with a question that invites comments.
+    words: 160
+    format: short
+    voice: en-IN-PrabhatNeural
+  cinema_long:
+    enabled: false
+    name: Movie story (8 min)
+    channel: main
+    movies: movies.txt
+    brief: *brief
+    style: *style
+    words: 1200
+    format: landscape
+    voice: en-IN-PrabhatNeural
+  cricket:
+    enabled: false
+    name: Cricket
+    channel: main
+    brief: A match recap or player story from the last 24 hours.
+    words: 190
+    format: short
+    voice: en-IN-NeerjaNeural
+  sports:
+    enabled: false
+    name: Trending sports
+    channel: main
+    brief: The single biggest non-cricket sports story of the day.
+    words: 140
+    format: short
+    voice: en-US-GuyNeural
+  ai_news:
+    enabled: false
+    name: AI news
+    channel: main
+    brief: The top 3 AI news stories from the last 24 hours and why they matter.
+    words: 380
+    format: landscape
+    voice: en-US-AriaNeural
+  world_news:
+    enabled: false
+    name: World news
+    channel: main
+    brief: 5 world headlines from the last 24 hours, explained neutrally.
+    words: 430
+    format: landscape
+    voice: en-GB-RyanNeural
+  creative:
+    enabled: false
+    name: Creative things
+    channel: main
+    brief: One surprising invention, art project, DIY idea or fact.
+    words: 140
+    format: short
+    voice: en-US-JennyNeural

@@ -1,0 +1,11 @@
+# One movie per line. The agents take the first one they haven't made yet. Add your own at the bottom.
+Kshanam (2016, Telugu)
+Anukokunda Oka Roju (2005, Telugu)
+Evaru (2019, Telugu)
+Agent Sai Srinivasa Athreya (2019, Telugu)
+Mathu Vadalara (2019, Telugu)
+Gamyam (2008, Telugu)
+Vedam (2010, Telugu)
+C/o Kancharapalem (2018, Telugu)
+Cinema Bandi (2021, Telugu)
+Balagam (2023, Telugu)
