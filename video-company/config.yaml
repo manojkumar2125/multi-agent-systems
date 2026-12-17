@@ -20,7 +20,7 @@ sectors:
     format: short
     voice: en-IN-PrabhatNeural
   cinema_long:
-    enabled: false
+    enabled: true
     name: Movie story (8 min)
     channel: main
     movies: movies.txt
@@ -30,7 +30,7 @@ sectors:
     format: landscape
     voice: en-IN-PrabhatNeural
   cricket:
-    enabled: false
+    enabled: true
     name: Cricket
     channel: main
     brief: A match recap or player story from the last 24 hours.
@@ -38,7 +38,7 @@ sectors:
     format: short
     voice: en-IN-NeerjaNeural
   sports:
-    enabled: false
+    enabled: true
     name: Trending sports
     channel: main
     brief: The single biggest non-cricket sports story of the day.
@@ -46,7 +46,7 @@ sectors:
     format: short
     voice: en-US-GuyNeural
   ai_news:
-    enabled: false
+    enabled: true
     name: AI news
     channel: main
     brief: The top 3 AI news stories from the last 24 hours and why they matter.
@@ -54,7 +54,7 @@ sectors:
     format: landscape
     voice: en-US-AriaNeural
   world_news:
-    enabled: false
+    enabled: true
     name: World news
     channel: main
     brief: 5 world headlines from the last 24 hours, explained neutrally.
@@ -62,7 +62,7 @@ sectors:
     format: landscape
     voice: en-GB-RyanNeural
   creative:
-    enabled: false
+    enabled: true
     name: Creative things
     channel: main
     brief: One surprising invention, art project, DIY idea or fact.
