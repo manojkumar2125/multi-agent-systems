@@ -30,13 +30,26 @@ class Agents:
             return "".join(text)
         raise RuntimeError("model did not finish")
 
-    def research(self, s, past, notes=""):
+    def research(self, s, past, notes="", previous=None):
         if self.demo:
             return f"Demo brief for {s['name']}. Fact: this is a test. Source: https://example.com"
+        rules = ("Rules (a fact checker will reject the brief if you break them):\n"
+                 "- Include only what the task asks for. No reception, ratings, box office, remakes "
+                 "or trivia unless the task asks.\n"
+                 "- Every fact needs a source URL. Leave out anything you cannot source.\n"
+                 "- Never include spoilers beyond what the task allows, and do not cite spoiler-heavy reviews.\n"
+                 "- If sources disagree (names, ages, dates), say so and use the most reliable one.\n")
+        if previous:
+            return self._ask(
+                f"You are the researcher for the {s['name']} video sector. Today is {date.today()}.",
+                f"Task: {s['brief']}\n{rules}\nThe fact checker sent back your brief. Revise it: fix "
+                f"every point they raised, keep everything else, and return the full revised brief.\n"
+                f"{notes}\n\nYOUR PREVIOUS BRIEF:\n{previous}", search=True)
         return self._ask(
             f"You are the researcher for the {s['name']} video sector. Today is {date.today()}.",
-            f"Task: {s['brief']}\nSearch the web. Write a research brief with key facts and a source URL "
-            f"for every fact. Do not repeat these past videos: {past or 'none'}\n{notes}", search=True)
+            f"Task: {s['brief']}\n{rules}\nSearch the web. Write a short research brief with key facts "
+            f"and a source URL for every fact. Do not repeat these past videos: {past or 'none'}\n{notes}",
+            search=True)
 
     def review(self, s, brief):
         if self.demo:
@@ -44,7 +57,10 @@ class Agents:
         out = self._ask(
             f"You are the fact checker for the {s['name']} sector. Today is {date.today()}.",
             f"The assignment was: {s['brief']}\n"
-            "Verify this brief with web search. Reject anything off-assignment, unsourced or false. "
+            "Verify this brief with web search. Reject only for problems that would put something wrong "
+            "into the video: false or unsourced claims, spoilers beyond the assignment, or content that is "
+            "mostly off-assignment. Do not reject for a small amount of accurate extra context or for a "
+            "source conflict the brief already flags. "
             "End your reply with exactly one line: APPROVED or REJECTED: <what to fix>\n\n" + brief,
             search=True)
         last = out.strip().splitlines()[-1].strip("* ")

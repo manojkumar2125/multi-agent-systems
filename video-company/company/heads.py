@@ -54,7 +54,7 @@ def sector_head(key, s, cfg, agents, demo, upload):
             for attempt in range(cfg["max_retries"] + 1):
                 step = "research"
                 print(f"[{key}] research (try {attempt + 1})")
-                brief = agents.research(s, past_titles(day_dir(demo), key), notes)
+                brief = agents.research(s, past_titles(day_dir(demo), key), notes, brief)
                 step = "review"
                 print(f"[{key}] review")
                 ok, why = agents.review(s, brief)
