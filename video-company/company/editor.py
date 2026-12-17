@@ -1,5 +1,6 @@
 """Editor: script -> voiceover + title cards with captions -> MP4."""
 import asyncio
+import shutil
 import subprocess
 import textwrap
 from pathlib import Path
@@ -20,8 +21,16 @@ def font(size):
     return ImageFont.load_default(size)
 
 
+def tool(name):
+    """Find ffmpeg/ffprobe even if the shell's PATH lacks the Homebrew folder."""
+    for path in (shutil.which(name), f"/opt/homebrew/bin/{name}", f"/usr/local/bin/{name}"):
+        if path and Path(path).exists():
+            return path
+    raise RuntimeError(f"{name} not found. Install FFmpeg (Mac: brew install ffmpeg).")
+
+
 def run(*args):
-    subprocess.run(args, check=True, capture_output=True)
+    subprocess.run([tool(args[0]), *args[1:]], check=True, capture_output=True)
 
 
 def voice(text, voice_name, out, demo):
@@ -50,7 +59,7 @@ def chunks(text, n=22):
 
 
 def duration(path):
-    out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+    out = subprocess.check_output([tool("ffprobe"), "-v", "error", "-show_entries", "format=duration",
                                    "-of", "csv=p=0", str(path)])
     return float(out)
 
