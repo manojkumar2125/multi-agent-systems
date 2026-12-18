@@ -1,5 +1,7 @@
 provider: claude          # claude (needs ANTHROPIC_API_KEY)
 model: claude-sonnet-5-5
+reviewer_model: claude-haiku-5-5   # cheaper model for the fact checker (Claude only). Remove to use `model`.
+max_searches: 3                   # web searches per research or review call (more = better facts, higher cost)
 prices:                   # USD, used only for the cost report (Claude Sonnet 5.5)
   input_per_mtok: 2
   output_per_mtok: 10

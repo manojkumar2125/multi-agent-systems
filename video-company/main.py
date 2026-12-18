@@ -43,7 +43,8 @@ if a.command != "report":
         os.environ[need] = key_file.read_text().strip()
     if not demo and not os.environ.get(need):
         sys.exit(f"Set {need} or put it in {key_file} (see README.md)")
-    agents = Agents(cfg["model"], demo, cfg["provider"])
+    agents = Agents(cfg["model"], demo, cfg["provider"], cfg.get("reviewer_model"),
+                    cfg.get("max_searches", 3))
     for key, s in cfg["sectors"].items():
         if a.sector in (None, key):
             heads.sector_head(key, s, cfg, agents, demo, a.upload and not demo)

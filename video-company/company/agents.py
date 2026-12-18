@@ -3,12 +3,13 @@ import json
 import re
 from datetime import date
 
-SEARCH = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 6}]
-
 
 class Agents:
-    def __init__(self, model, demo=False, provider="claude"):
+    def __init__(self, model, demo=False, provider="claude", reviewer_model=None, max_searches=3):
         self.model, self.demo, self.provider = model, demo, provider
+        # a cheaper model for the fact checker (Claude only; Muse keeps one model)
+        self.reviewer_model = reviewer_model if provider == "claude" and reviewer_model else model
+        self.search = [{"type": "web_search_20250305", "name": "web_search", "max_uses": max_searches}]
         self.reset()
         if demo:
             return
@@ -38,10 +39,11 @@ class Agents:
         stu = getattr(usage, "server_tool_use", None)
         self.usage["searches"] += getattr(stu, "web_search_requests", 0) or 0
 
-    def _ask(self, system, prompt, search=False):
+    def _ask(self, system, prompt, search=False, model=None):
+        model = model or self.model
         if self.provider == "muse":
             r = self.client.responses.create(
-                model=self.model, instructions=system, input=prompt,
+                model=model, instructions=system, input=prompt,
                 **({"tools": [{"type": "web_search"}]} if search else {}))
             self._count(getattr(r, "usage", None))
             if not r.output_text.strip():
@@ -50,8 +52,8 @@ class Agents:
         messages = [{"role": "user", "content": prompt}]
         text = []
         for _ in range(6):
-            kw = {"tools": SEARCH} if search else {}
-            with self.client.messages.stream(model=self.model, max_tokens=16000,
+            kw = {"tools": self.search} if search else {}
+            with self.client.messages.stream(model=model, max_tokens=16000,
                                              system=system, messages=messages, **kw) as s:
                 r = s.get_final_message()
             self._count(r.usage)
@@ -96,7 +98,7 @@ class Agents:
             "mostly off-assignment. Do not reject for a small amount of accurate extra context or for a "
             "source conflict the brief already flags. "
             "End your reply with exactly one line: APPROVED or REJECTED: <what to fix>\n\n" + brief,
-            search=True)
+            search=True, model=self.reviewer_model)
         last = out.strip().splitlines()[-1].strip("* ")
         return last == "APPROVED", last
 
