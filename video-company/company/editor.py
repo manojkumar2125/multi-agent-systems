@@ -37,7 +37,7 @@ def run(*args):
     subprocess.run([tool(args[0]), *args[1:]], check=True, capture_output=True)
 
 
-def voice(text, voice_name, out, demo):
+def voice(text, voice_name, out, demo, rate="+0%"):
     if demo:
         run("ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "2", str(out))
         return
@@ -46,7 +46,7 @@ def voice(text, voice_name, out, demo):
     last = None
     for attempt in range(4):   # Microsoft's free service often drops connections from cloud servers
         try:
-            asyncio.run(edge_tts.Communicate(text, voice_name).save(str(out)))
+            asyncio.run(edge_tts.Communicate(text, voice_name, rate=rate, volume="+8%").save(str(out)))
             return
         except Exception as e:
             last = e
@@ -56,6 +56,12 @@ def voice(text, voice_name, out, demo):
         lang = voice_name.split("-")[0]
         tld = {"en-IN": "co.in", "en-GB": "co.uk", "en-AU": "com.au"}.get(voice_name[:5], "com")
         gTTS(text, lang=lang, tld=tld).save(str(out))
+        speed = 1 + float(rate.strip("%+")) / 100          # gTTS has no speed control: speed it up here
+        if abs(speed - 1) > .01:
+            slow = Path(out).with_name("slow_" + Path(out).name)
+            Path(out).rename(slow)
+            run("ffmpeg", "-y", "-i", str(slow), "-filter:a", f"atempo={speed:.2f}", str(out))
+            slow.unlink()
     except Exception as e:
         raise RuntimeError(f"voiceover failed with edge-tts ({last}) and gTTS ({e})") from e
 
@@ -186,7 +192,7 @@ def build(script, sector, folder, demo=False):
     used, parts = set(), []
     for i, scene in enumerate(script["scenes"]):
         audio = folder / f"s{i}.mp3"
-        voice(scene["narration"], sector["voice"], audio, demo)
+        voice(scene["narration"], sector["voice"], audio, demo, sector.get("voice_rate") or "+0%")
         total, caps = duration(audio), chunks(scene["narration"], 7)
         # background: several different clips/photos per scene so the picture keeps changing
         shots = []

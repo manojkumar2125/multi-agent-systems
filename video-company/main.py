@@ -34,6 +34,8 @@ if a.command == "login":
     sys.exit(f"channel '{a.channel}' connected")
 
 demo = a.command == "demo"
+for _s in cfg["sectors"].values():
+    _s.setdefault("voice_rate", cfg.get("voice_rate"))
 every = cfg["sectors"]
 ran_today = lambda k: (heads.day_dir(demo) / k / "status.json").exists()
 cfg["sectors"] = {k: s for k, s in every.items() if s.get("enabled", True) or k == a.sector}

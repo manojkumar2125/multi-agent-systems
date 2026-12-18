@@ -12,6 +12,7 @@ max_retries: 1            # times a step can be sent back before the sector fail
 privacy: private          # used only when publish_time is empty: private | unlisted | public
 publish_time: "18:00"     # videos upload as private, then go public by themselves at this time. "" = no auto-publish
 timezone: America/Toronto
+voice_rate: "+15%"        # speaking speed for every sector (edge-tts): "+0%" normal, "+25%" very fast. Add voice_rate to one sector to override.
 platform: youtube
 
 sectors:
