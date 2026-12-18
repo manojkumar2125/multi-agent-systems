@@ -5,3 +5,4 @@ google-auth-oauthlib
 pyyaml
 pillow
 openai
+gTTS

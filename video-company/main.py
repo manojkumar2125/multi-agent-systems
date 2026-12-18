@@ -44,6 +44,12 @@ if a.command != "report":
         os.environ[need] = key_file.read_text().strip()
     if not demo and not os.environ.get(need):
         sys.exit(f"Set {need} or put it in {key_file} (see README.md)")
+    if not demo:
+        from company import editor
+        try:
+            editor.check_voice(next(iter(cfg["sectors"].values()))["voice"])
+        except Exception as e:
+            sys.exit(f"Voiceover is not working, so nothing was started (no API money spent): {e}")
     agents = Agents(cfg["model"], demo, cfg["provider"], cfg.get("reviewer_model"),
                     cfg.get("max_searches", 3), cfg.get("researcher_model"))
     for key, s in cfg["sectors"].items():

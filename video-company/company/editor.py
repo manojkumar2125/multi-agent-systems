@@ -37,8 +37,30 @@ def voice(text, voice_name, out, demo):
     if demo:
         run("ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "2", str(out))
         return
+    import time
     import edge_tts
-    asyncio.run(edge_tts.Communicate(text, voice_name).save(str(out)))
+    last = None
+    for attempt in range(4):   # Microsoft's free service often drops connections from cloud servers
+        try:
+            asyncio.run(edge_tts.Communicate(text, voice_name).save(str(out)))
+            return
+        except Exception as e:
+            last = e
+            time.sleep(2 * (attempt + 1))
+    try:                        # fallback: Google voice (also free, different network path)
+        from gtts import gTTS
+        lang = voice_name.split("-")[0]
+        tld = {"en-IN": "co.in", "en-GB": "co.uk", "en-AU": "com.au"}.get(voice_name[:5], "com")
+        gTTS(text, lang=lang, tld=tld).save(str(out))
+    except Exception as e:
+        raise RuntimeError(f"voiceover failed with edge-tts ({last}) and gTTS ({e})") from e
+
+
+def check_voice(voice_name="en-US-GuyNeural"):
+    """Free test before any paid API call: if no voice works, stop now instead of wasting money."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        voice("Voice check.", voice_name, Path(d) / "check.mp3", False)
 
 
 def card(heading, caption, size, color, out):
