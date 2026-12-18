@@ -14,7 +14,7 @@ sectors:
   # Turn a sector on or off with "enabled". For 8-minute videos instead of Shorts,
   # set cinema_short to false and cinema_long to true.
   cinema_short:
-    enabled: true
+    enabled: false
     name: Movie story (60s Short)
     channel: main
     movies: movies.txt
@@ -27,7 +27,7 @@ sectors:
     format: short
     voice: en-IN-PrabhatNeural
   cinema_long:
-    enabled: true
+    enabled: false
     name: Movie story (8 min)
     channel: main
     movies: movies.txt
