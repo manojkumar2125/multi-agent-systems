@@ -73,7 +73,7 @@ def sector_head(key, s, cfg, agents, demo, upload):
                 step = "review"
                 print(f"[{key}] review")
                 with timed("review"):
-                    ok, why = agents.review(s, brief)
+                    ok, why = agents.review(s, brief) if s.get("review", True) else (True, "")
                 if ok:
                     break
                 notes = f"The reviewer sent your last brief back: {why}"

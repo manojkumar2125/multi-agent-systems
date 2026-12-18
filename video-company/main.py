@@ -8,6 +8,7 @@
   python main.py login main           connect your YouTube channel
 """
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -44,9 +45,15 @@ if a.command != "report":
     if not demo and not os.environ.get(need):
         sys.exit(f"Set {need} or put it in {key_file} (see README.md)")
     agents = Agents(cfg["model"], demo, cfg["provider"], cfg.get("reviewer_model"),
-                    cfg.get("max_searches", 3))
+                    cfg.get("max_searches", 3), cfg.get("researcher_model"))
     for key, s in cfg["sectors"].items():
         if a.sector in (None, key):
+            budget = cfg.get("daily_budget_usd")
+            spent = sum(json.loads(f.read_text()).get("cost_usd", 0)
+                        for f in heads.day_dir(demo).glob("*/status.json"))
+            if budget and not demo and spent >= budget:
+                print(f"[{key}] stopped: today's spend ${spent:.2f} reached daily_budget_usd ${budget}")
+                continue
             heads.sector_head(key, s, cfg, agents, demo, a.upload and not demo)
 cfg["sectors"] = {k: s for k, s in every.items() if k in cfg["sectors"] or ran_today(k)}
 heads.main_head(cfg, demo)

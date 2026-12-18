@@ -5,10 +5,12 @@ from datetime import date
 
 
 class Agents:
-    def __init__(self, model, demo=False, provider="claude", reviewer_model=None, max_searches=3):
+    def __init__(self, model, demo=False, provider="claude", reviewer_model=None, max_searches=3,
+                 researcher_model=None):
         self.model, self.demo, self.provider = model, demo, provider
         # a cheaper model for the fact checker (Claude only; Muse keeps one model)
         self.reviewer_model = reviewer_model if provider == "claude" and reviewer_model else model
+        self.researcher_model = researcher_model if provider == "claude" and researcher_model else model
         self.search = [{"type": "web_search_20250305", "name": "web_search", "max_uses": max_searches}]
         self.reset()
         if demo:
@@ -80,12 +82,12 @@ class Agents:
                 f"You are the researcher for the {s['name']} video sector. Today is {date.today()}.",
                 f"Task: {s['brief']}\n{rules}\nThe fact checker sent back your brief. Revise it: fix "
                 f"every point they raised, keep everything else, and return the full revised brief.\n"
-                f"{notes}\n\nYOUR PREVIOUS BRIEF:\n{previous}", search=True)
+                f"{notes}\n\nYOUR PREVIOUS BRIEF:\n{previous}", search=True, model=self.researcher_model)
         return self._ask(
             f"You are the researcher for the {s['name']} video sector. Today is {date.today()}.",
             f"Task: {s['brief']}\n{rules}\nSearch the web. Write a short research brief with key facts "
             f"and a source URL for every fact. Do not repeat these past videos: {past or 'none'}\n{notes}",
-            search=True)
+            search=True, model=self.researcher_model)
 
     def review(self, s, brief):
         if self.demo:
