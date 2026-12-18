@@ -85,8 +85,15 @@ jobs:
           [ -f output/usage.csv ] && git add -f output/usage.csv
           git diff --cached --quiet && exit 0
           git commit -m "Daily run $(date +%F)"
-          git pull --rebase
-          git push
+          # Another run or commit may have landed meanwhile: rebase on it (CSV rows are merged, newest
+          # status wins) and retry, so a conflict can never lose today's records again.
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Could not save today's records to the repository"
+          exit 1
 
       - name: Main head check
         if: always()
