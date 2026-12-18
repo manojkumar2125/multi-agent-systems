@@ -86,6 +86,11 @@ def sector_head(key, s, cfg, agents, demo, upload):
                 try:
                     with timed("script"):
                         script = agents.script(s, brief, notes)
+                    if movie:   # guess-the-movie sectors must never give the name away
+                        name = movie.split(" (")[0].strip().lower()
+                        if name and name in json.dumps(script, ensure_ascii=False).lower():
+                            raise ValueError(f"the script contains the movie name '{name}'. Remove it everywhere "
+                                             "(title, description, tags, headings, narration) and do not name characters.")
                     break
                 except ValueError as e:
                     if attempt == cfg["max_retries"]:

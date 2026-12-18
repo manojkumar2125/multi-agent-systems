@@ -24,9 +24,13 @@ sectors:
     movies: movies.txt
     brief: &brief Research the story of this movie for viewers who don't speak its language. Get the release year, language, main characters and the setup up to (not including) the major twist. It is an older movie on purpose, so its age is fine.
     style: &style |
-      Open with the strangest moment of the story, before naming the movie. Then give the movie's name, year and language.
-      Tell the setup like you are telling a friend, in simple English. Stop before the twist and never reveal the ending,
-      including in the title, headings or description. The last sentence must be: "Which movie should I explain next? Comment the name."
+      This is a guess-the-movie video. NEVER say the movie's name or any character's name, anywhere: not in the
+      narration, headings, title, description or tags. Refer to people by what they are ("the young woman", "her husband").
+      You may give the language and the decade as a hint. Open with the strangest moment of the story. Tell the setup
+      like you are telling a friend, in simple English, so viewers can guess. Stop before the twist and never reveal
+      the ending. Do not mention the director or actors either. The title is a hook that does not name the movie,
+      e.g. "She Can't Remember One Night. Can You Guess The Movie?". The description has no names and no source links:
+      one line of teaser plus #guessthemovie. The last sentence must be: "Can you guess the movie? Comment your answer."
     words: 160
     format: short
     voice: en-IN-PrabhatNeural
