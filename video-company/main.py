@@ -37,9 +37,13 @@ every = cfg["sectors"]
 ran_today = lambda k: (heads.day_dir(demo) / k / "status.json").exists()
 cfg["sectors"] = {k: s for k, s in every.items() if s.get("enabled", True) or k == a.sector}
 if a.command != "report":
-    if not demo and not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("Set ANTHROPIC_API_KEY first (see README.md)")
-    agents = Agents(cfg["model"], demo)
+    need = "MODEL_API_KEY" if cfg["provider"] == "muse" else "ANTHROPIC_API_KEY"
+    key_file = Path(f"secrets/{need.lower()}.txt")
+    if not os.environ.get(need) and key_file.exists():
+        os.environ[need] = key_file.read_text().strip()
+    if not demo and not os.environ.get(need):
+        sys.exit(f"Set {need} or put it in {key_file} (see README.md)")
+    agents = Agents(cfg["model"], demo, cfg["provider"])
     for key, s in cfg["sectors"].items():
         if a.sector in (None, key):
             heads.sector_head(key, s, cfg, agents, demo, a.upload and not demo)

@@ -12,7 +12,7 @@ def service(channel):
     token = Path(f"secrets/token_{channel}.json")
     if not token.exists():
         raise RuntimeError(f"channel '{channel}' is not connected. Run: python main.py login {channel}")
-    creds = Credentials.from_authorized_user_file(token, SCOPES)
+    creds = Credentials.from_authorized_user_file(token)  # keep the scopes the token was granted
     if not creds.valid:
         creds.refresh(Request())
         token.write_text(creds.to_json())
@@ -26,13 +26,27 @@ def login(channel):
     Path(f"secrets/token_{channel}.json").write_text(creds.to_json())
 
 
-def upload(channel, path, script, privacy):
+def publish_at(clock, tz):
+    """Next occurrence of HH:MM in tz, as the UTC timestamp YouTube wants (at least 20 min ahead)."""
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo(tz))
+    h, m = map(int, clock.split(":"))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if t < now + timedelta(minutes=20):
+        t += timedelta(days=1)
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def upload(channel, path, script, privacy, when=None):
     from googleapiclient.http import MediaFileUpload
     req = service(channel).videos().insert(
         part="snippet,status",
         body={"snippet": {"title": script["title"], "description": script["description"][:4900],
                           "tags": script["tags"][:15]},
-              "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
+              "status": {"privacyStatus": "private" if when else privacy,
+                         **({"publishAt": when} if when else {}),
+                         "selfDeclaredMadeForKids": False,
                          "containsSyntheticMedia": True}},
         media_body=MediaFileUpload(str(path), chunksize=8 * 1024 * 1024, resumable=True))
     res = None

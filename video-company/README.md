@@ -56,3 +56,30 @@ On a Mac or Linux server, `crontab -e` and add (the machine must be on; put your
 - Videos use text cards and voiceover only. Do not add movie clips or match footage you have no rights to.
 - Watch every video before making it public. The reviewer agent reduces mistakes but can miss them.
 - Uploads are flagged as AI/synthetic media. Keep `privacy: private` until you trust a sector.
+
+## Step 5: Run it on GitHub Actions (laptop can be off)
+1. Create a free account at https://github.com and install https://desktop.github.com
+2. In GitHub Desktop: File > Add local repository > pick this `video-company` folder > "create a repository" >
+   Create repository > **Publish repository**, and keep **"Keep this code private"** ticked.
+   `.gitignore` keeps your `secrets` folder off GitHub. Never upload it any other way.
+3. On github.com open the repository > Settings > Secrets and variables > Actions > New repository secret.
+   Name: `ANTHROPIC_API_KEY`, value: your key.
+4. Actions tab > **Daily movie video** > **Run workflow**. When it finishes, open the run and download
+   `video-1` from Artifacts. It now also runs by itself every morning.
+5. For automatic uploads: do Step 3 on your laptop, then add a second secret named `YOUTUBE_TOKEN`
+   whose value is the full contents of `secrets/token_main.json`.
+   In Google Cloud set the OAuth app to "In production" first, or the login expires after 7 days.
+
+The workflow saves finished movies back to the repository. Before you edit `movies.txt` on your laptop,
+click **Fetch origin / Pull** in GitHub Desktop. A red run means a video failed; the run summary says why.
+If a public repository has no activity for 60 days GitHub pauses schedules; private ones are not affected.
+
+## Auto-publish
+With `publish_time: "18:00"` in `config.yaml`, every upload is private until that time, then YouTube makes it
+public by itself. Set `publish_time: ""` to stay private. Google keeps uploads private (and may ignore the
+schedule) until your API project passes their audit: apply at the YouTube API Services audit form.
+
+## Cost and time report
+Every video adds a row to `output/usage.csv` (seconds per step, tokens, web searches, dollars), and the main
+head report shows each video's cost and its slowest step. Prices are in `config.yaml` (`prices:`). The dollar
+figure is an estimate from token counts; your Claude billing page is the source of truth.

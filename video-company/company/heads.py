@@ -1,6 +1,9 @@
 """Sector head runs the five steps. Main head verifies every sector and writes the report."""
+import csv
 import json
+import time
 import traceback
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -24,7 +27,8 @@ def next_movie(root, key, path):
     used = set()
     for f in root.parent.glob(f"*/{key}/status.json"):
         d = json.loads(f.read_text())
-        if d.get("rendered") and d.get("movie"):
+        # a movie whose upload failed is not done, so it is tried again
+        if d.get("movie") and (d.get("video_id") or d.get("state") == "rendered"):
             used.add(d["movie"])
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -42,6 +46,16 @@ def sector_head(key, s, cfg, agents, demo, upload):
         print(f"[{key}] already done today, skipping")
         return
     step = "research"
+    times, agents_reset = {}, agents.reset()
+
+    @contextmanager
+    def timed(name):
+        t = time.time()
+        try:
+            yield
+        finally:
+            times[name] = round(times.get(name, 0) + time.time() - t, 1)
+
     try:
         video = folder / "video.mp4"
         if not (st.get("rendered") and video.exists()):
@@ -54,10 +68,12 @@ def sector_head(key, s, cfg, agents, demo, upload):
             for attempt in range(cfg["max_retries"] + 1):
                 step = "research"
                 print(f"[{key}] research (try {attempt + 1})")
-                brief = agents.research(s, past_titles(day_dir(demo), key), notes, brief)
+                with timed("research"):
+                    brief = agents.research(s, past_titles(day_dir(demo), key), notes, brief)
                 step = "review"
                 print(f"[{key}] review")
-                ok, why = agents.review(s, brief)
+                with timed("review"):
+                    ok, why = agents.review(s, brief)
                 if ok:
                     break
                 notes = f"The reviewer sent your last brief back: {why}"
@@ -68,7 +84,8 @@ def sector_head(key, s, cfg, agents, demo, upload):
             print(f"[{key}] script")
             for attempt in range(cfg["max_retries"] + 1):
                 try:
-                    script = agents.script(s, brief, notes)
+                    with timed("script"):
+                        script = agents.script(s, brief, notes)
                     break
                 except ValueError as e:
                     if attempt == cfg["max_retries"]:
@@ -77,20 +94,44 @@ def sector_head(key, s, cfg, agents, demo, upload):
             (folder / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))
             step = "edit"
             print(f"[{key}] edit")
-            editor.build(script, s, folder, demo)
+            with timed("edit"):
+                editor.build(script, s, folder, demo)
             st = {"rendered": True, "title": script["title"], "state": "rendered", "movie": movie}
             sf.write_text(json.dumps(st))
         if upload:
             step = "post"
             print(f"[{key}] post")
             script = json.loads((folder / "script.json").read_text())
-            st["video_id"] = poster.upload(s["channel"], video, script, cfg["privacy"])
+            with timed("post"):
+              st["video_id"] = poster.upload(
+                s["channel"], video, script, cfg["privacy"],
+                poster.publish_at(cfg["publish_time"], cfg["timezone"]) if cfg.get("publish_time") else None)
             st["state"] = "posted"
         st.pop("error", None)
     except Exception as e:
         traceback.print_exc()
         st.update(state="failed", error=f"{step}: {type(e).__name__}: {e}")
+    cost = round(agents.cost(cfg["prices"]), 4)
+    st["seconds"] = {**st.get("seconds", {}), **times}
+    st["cost_usd"] = round(st.get("cost_usd", 0) + cost, 4)   # failed tries cost money too
     sf.write_text(json.dumps(st))
+    log = Path("output") / "usage.csv"
+    new = not log.exists()
+    with log.open("a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["date", "sector", "movie", "state", "research_s", "review_s", "script_s", "edit_s",
+                        "post_s", "calls", "input_tokens", "output_tokens", "searches", "usd"])
+        u = agents.usage
+        w.writerow([date.today(), key, st.get("movie", ""), st["state"]] +
+                   [times.get(x, 0) for x in ("research", "review", "script", "edit", "post")] +
+                   [u["calls"], u["input"], u["output"], u["searches"], cost])
+
+
+def extra(st):
+    sec = st.get("seconds", {})
+    slow = max(sec, key=sec.get) if sec else "-"
+    return f" | cost ${st.get('cost_usd', 0):.2f}, {sum(sec.values()):.0f}s total, slowest: {slow}"
 
 
 def main_head(cfg, demo):
@@ -110,11 +151,11 @@ def main_head(cfg, demo):
                 ok, detail = False, f"could not verify: {e}"
             posted += ok
             lines.append(f"- {'POSTED ' if ok else 'PROBLEM'}  {s['name']}: {st['title']} "
-                         f"https://youtu.be/{st['video_id']} ({detail})")
+                         f"https://youtu.be/{st['video_id']} ({detail}){extra(st)}")
         elif st.get("state") == "failed":
-            lines.append(f"- FAILED   {s['name']}: {st['error']}")
+            lines.append(f"- FAILED   {s['name']}: {st['error']}{extra(st)}")
         else:
-            lines.append(f"- NOT POSTED  {s['name']}: {st.get('title')} (video is ready in {root / key})")
+            lines.append(f"- NOT POSTED  {s['name']}: {st.get('title')} (video is ready in {root / key}){extra(st)}")
     report = (f"# Main head report, {date.today()}\n\nVerified on YouTube: {posted} of "
               f"{len(cfg['sectors'])}\n\n" + "\n".join(lines) + "\n")
     (root / "report.md").write_text(report)

@@ -7,13 +7,46 @@ SEARCH = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 6}]
 
 
 class Agents:
-    def __init__(self, model, demo=False):
-        self.model, self.demo = model, demo
-        if not demo:
+    def __init__(self, model, demo=False, provider="claude"):
+        self.model, self.demo, self.provider = model, demo, provider
+        self.reset()
+        if demo:
+            return
+        if provider == "muse":
+            import os
+            from openai import OpenAI
+            self.client = OpenAI(base_url=os.environ.get("MODEL_API_BASE", "https://api.meta.ai/v1"),
+                                 api_key=os.environ["MODEL_API_KEY"], max_retries=4)
+        else:
             import anthropic
             self.client = anthropic.Anthropic(max_retries=4)
 
+    def reset(self):
+        self.usage = {"input": 0, "output": 0, "searches": 0, "calls": 0}
+
+    def cost(self, prices):
+        u = self.usage
+        return (u["input"] * prices["input_per_mtok"] + u["output"] * prices["output_per_mtok"]) / 1e6 \
+            + u["searches"] * prices["search_per_1000"] / 1000
+
+    def _count(self, usage):
+        if usage is None:
+            return
+        self.usage["calls"] += 1
+        self.usage["input"] += (getattr(usage, "input_tokens", 0) or 0) + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
+        self.usage["output"] += getattr(usage, "output_tokens", 0) or 0
+        stu = getattr(usage, "server_tool_use", None)
+        self.usage["searches"] += getattr(stu, "web_search_requests", 0) or 0
+
     def _ask(self, system, prompt, search=False):
+        if self.provider == "muse":
+            r = self.client.responses.create(
+                model=self.model, instructions=system, input=prompt,
+                **({"tools": [{"type": "web_search"}]} if search else {}))
+            self._count(getattr(r, "usage", None))
+            if not r.output_text.strip():
+                raise RuntimeError("Muse returned no text")
+            return r.output_text
         messages = [{"role": "user", "content": prompt}]
         text = []
         for _ in range(6):
@@ -21,6 +54,7 @@ class Agents:
             with self.client.messages.stream(model=self.model, max_tokens=16000,
                                              system=system, messages=messages, **kw) as s:
                 r = s.get_final_message()
+            self._count(r.usage)
             text += [b.text for b in r.content if b.type == "text"]
             if r.stop_reason == "pause_turn":
                 messages.append({"role": "assistant", "content": r.content})

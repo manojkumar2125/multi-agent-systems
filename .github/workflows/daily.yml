@@ -1,0 +1,92 @@
+name: Daily movie video
+
+on:
+  schedule:
+    - cron: "7 12 * * *"   # 7:07 AM Toronto in winter, 8:07 AM in summer (GitHub uses UTC)
+  workflow_dispatch:        # adds the "Run workflow" button
+
+permissions:
+  contents: write           # to save which movies are done
+
+concurrency:
+  group: daily-video
+
+jobs:
+  make-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: America/Toronto
+    defaults:
+      run:
+        working-directory: video-company   # the project lives in this subfolder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Make today's video
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$MODEL_API_KEY" ]; then
+            echo "::error::Add the MODEL_API_KEY (Muse) or ANTHROPIC_API_KEY secret in Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          if [ -n "$YOUTUBE_TOKEN" ]; then
+            mkdir -p secrets
+            printf '%s' "$YOUTUBE_TOKEN" > secrets/token_main.json
+            python main.py run --upload
+          else
+            echo "No YOUTUBE_TOKEN secret yet: making the video without uploading"
+            python main.py run
+          fi
+
+      - name: Save the video for download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: |
+            video-company/output/**/video.mp4
+            video-company/output/**/script.json
+            video-company/output/**/report.md
+            video-company/output/usage.csv
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Remember which movies are done
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(output/20*/*/status.json)
+          [ ${#files[@]} -eq 0 ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "${files[@]}"
+          [ -f output/usage.csv ] && git add -f output/usage.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily run $(date +%F)"
+          git pull --rebase
+          git push
+
+      - name: Main head check
+        if: always()
+        run: |
+          report="output/$(date +%F)/report.md"
+          [ -f "$report" ] || { echo "::error::No main head report was written"; exit 1; }
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          if grep -qE '^- (FAILED|PROBLEM|MISSING)' "$report"; then
+            echo "::error::A video failed. Open the run summary to see why"
+            exit 1
+          fi

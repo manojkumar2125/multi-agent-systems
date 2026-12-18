@@ -1,6 +1,13 @@
+provider: claude          # claude (needs ANTHROPIC_API_KEY)
 model: claude-sonnet-5-5
+prices:                   # USD, used only for the cost report (Claude Sonnet 5.5)
+  input_per_mtok: 2
+  output_per_mtok: 10
+  search_per_1000: 10
 max_retries: 2            # times a step can be sent back before the sector fails
-privacy: private          # private | unlisted | public  (keep private until you trust it)
+privacy: private          # used only when publish_time is empty: private | unlisted | public
+publish_time: "18:00"     # videos upload as private, then go public by themselves at this time. "" = no auto-publish
+timezone: America/Toronto
 platform: youtube
 
 sectors:
@@ -15,12 +22,12 @@ sectors:
     style: &style |
       Open with the strangest moment of the story, before naming the movie. Then give the movie's name, year and language.
       Tell the setup like you are telling a friend, in simple English. Stop before the twist and never reveal the ending,
-      including in the title, headings or description. End with a question that invites comments.
+      including in the title, headings or description. The last sentence must be: "Which movie should I explain next? Comment the name."
     words: 160
     format: short
     voice: en-IN-PrabhatNeural
   cinema_long:
-    enabled: true
+    enabled: false
     name: Movie story (8 min)
     channel: main
     movies: movies.txt
@@ -30,7 +37,7 @@ sectors:
     format: landscape
     voice: en-IN-PrabhatNeural
   cricket:
-    enabled: true
+    enabled: false
     name: Cricket
     channel: main
     brief: A match recap or player story from the last 24 hours.
@@ -38,7 +45,7 @@ sectors:
     format: short
     voice: en-IN-NeerjaNeural
   sports:
-    enabled: true
+    enabled: false
     name: Trending sports
     channel: main
     brief: The single biggest non-cricket sports story of the day.
@@ -46,7 +53,7 @@ sectors:
     format: short
     voice: en-US-GuyNeural
   ai_news:
-    enabled: true
+    enabled: false
     name: AI news
     channel: main
     brief: The top 3 AI news stories from the last 24 hours and why they matter.
@@ -54,7 +61,7 @@ sectors:
     format: landscape
     voice: en-US-AriaNeural
   world_news:
-    enabled: true
+    enabled: false
     name: World news
     channel: main
     brief: 5 world headlines from the last 24 hours, explained neutrally.
@@ -62,7 +69,7 @@ sectors:
     format: landscape
     voice: en-GB-RyanNeural
   creative:
-    enabled: true
+    enabled: false
     name: Creative things
     channel: main
     brief: One surprising invention, art project, DIY idea or fact.
