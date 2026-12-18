@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "7 12 * * *"   # 7:07 AM Toronto in winter, 8:07 AM in summer (GitHub uses UTC)
   workflow_dispatch:        # adds the "Run workflow" button
+    inputs:
+      sector:
+        description: "Run only this sector (cricket, sports, ai_news, world_news, creative). Empty = all enabled."
+        required: false
+        default: ""
 
 permissions:
   contents: write           # to save which movies are done
@@ -35,6 +40,7 @@ jobs:
 
       - name: Make today's video
         env:
+          SECTOR: ${{ github.event.inputs.sector }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
@@ -46,10 +52,10 @@ jobs:
           if [ -n "$YOUTUBE_TOKEN" ]; then
             mkdir -p secrets
             printf '%s' "$YOUTUBE_TOKEN" > secrets/token_main.json
-            python main.py run --upload
+            python main.py run --upload ${SECTOR:+--sector "$SECTOR"}
           else
             echo "No YOUTUBE_TOKEN secret yet: making the video without uploading"
-            python main.py run
+            python main.py run ${SECTOR:+--sector "$SECTOR"}
           fi
 
       - name: Save the video for download
