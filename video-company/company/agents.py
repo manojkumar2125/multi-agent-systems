@@ -114,7 +114,9 @@ class Agents:
             f"You are the scriptwriter for the {s['name']} sector. Simple spoken English.",
             f"Write a video script of about {s['words']} words using ONLY facts from the brief. Strong hook first.\n{s.get('style', '')}\n"
             'Return only JSON: {"title": str (under 90 chars), "description": str (include source links), '
-            '"tags": [str], "scenes": [{"heading": str (under 60 chars), "narration": str}]}\n'
+            '"tags": [str], "scenes": [{"heading": str (under 60 chars), "narration": str, '
+            '"visual": str (2-4 plain words to search stock footage for this scene, e.g. "cricket stadium crowd")}]}\n'
+            "Start a new scene about every 2-3 sentences so the picture changes often.\n"
             f"{notes}\nBRIEF:\n{brief}")
         return parse_script(out)
 

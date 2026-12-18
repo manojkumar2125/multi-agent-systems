@@ -91,6 +91,8 @@ def sector_head(key, s, cfg, agents, demo, upload):
                     if attempt == cfg["max_retries"]:
                         raise
                     notes = f"Your last answer was invalid: {e}"
+            if not demo and editor.has_stock():
+                script["description"] = (script["description"] + "\n\nStock footage: Pexels and Pixabay.")[:4900]
             (folder / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))
             step = "edit"
             print(f"[{key}] edit")
