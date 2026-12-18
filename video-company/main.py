@@ -46,6 +46,9 @@ if a.command != "report":
         sys.exit(f"Set {need} or put it in {key_file} (see README.md)")
     if not demo:
         from company import editor
+        if not editor.has_stock():
+            print("::warning title=No footage key::PIXABAY_API_KEY / PEXELS_API_KEY not set, so videos will have "
+                  "plain color backgrounds with captions only. Add the secret in Settings > Secrets and variables > Actions.")
         try:
             editor.check_voice(next(iter(cfg["sectors"].values()))["voice"])
         except Exception as e:

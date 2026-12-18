@@ -202,6 +202,8 @@ def build(script, sector, folder, demo=False):
                 except Exception as e:
                     print(f"  (download failed: {e})")
         if not shots:
+            if stock:
+                print(f"  (no footage found for '{scene.get('visual') or scene['heading']}', using a plain background)")
             shots = [("color", None)]
         bgs = []
         for k, (kind, media) in enumerate(shots):
