@@ -7,7 +7,7 @@ prices:                   # USD, used only for the cost report (Claude Sonnet 5.
   input_per_mtok: 2
   output_per_mtok: 10
   search_per_1000: 10
-daily_budget_usd: 0.8     # stop starting new sectors once today's estimated spend reaches this. 0 = no limit
+daily_budget_usd: 2.5     # stop starting new sectors once today's estimated spend reaches this. 0 = no limit
 max_retries: 1            # times a step can be sent back before the sector fails
 privacy: private          # used only when publish_time is empty: private | unlisted | public
 publish_time: "18:00"     # videos upload as private, then go public by themselves at this time. "" = no auto-publish
