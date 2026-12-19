@@ -6,3 +6,9 @@ date,sector,movie,state,research_s,review_s,script_s,edit_s,post_s,calls,input_t
 2026-12-18,world_news,,posted,18.2,19.8,16.2,64.5,1.8,3,64085,9073,6,0.2789
 2026-12-18,creative,,posted,56.4,57.4,5.5,18.3,2.8,7,179949,22334,13,0.7132
 2026-12-18,cinema_short,"Anukokunda Oka Roju (2005, Telugu)",posted,17.8,13.6,13.8,72.9,3.9,3,50806,9035,4,0.232
+2026-12-19,cinema_short,,failed,48.4,32.2,0,0,0,4,118791,18966,10,0.5272
+2026-12-19,cricket,,failed,14.2,10.3,0,0,0,1,53622,3233,3,0.1696
+2026-12-19,sports,,failed,0.2,0,0,0,0,0,0,0,0,0.0
+2026-12-19,ai_news,,failed,0.2,0,0,0,0,0,0,0,0,0.0
+2026-12-19,world_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2026-12-19,creative,,failed,0.1,0,0,0,0,0,0,0,0,0.0
