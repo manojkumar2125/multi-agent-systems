@@ -12,3 +12,9 @@ date,sector,movie,state,research_s,review_s,script_s,edit_s,post_s,calls,input_t
 2026-12-19,ai_news,,failed,0.2,0,0,0,0,0,0,0,0,0.0
 2026-12-19,world_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
 2026-12-19,creative,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2026-12-20,cinema_short,,failed,0.3,0,0,0,0,0,0,0,0,0.0
+2026-12-20,cricket,,failed,0.2,0,0,0,0,0,0,0,0,0.0
+2026-12-20,sports,,failed,0.2,0,0,0,0,0,0,0,0,0.0
+2026-12-20,ai_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2026-12-20,world_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2026-12-20,creative,,failed,0.2,0,0,0,0,0,0,0,0,0.0
