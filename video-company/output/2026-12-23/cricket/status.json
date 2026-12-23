@@ -1,0 +1,1 @@
+{"state": "failed", "error": "research: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiKBACAyTxB8beJFyfad7, path: /v1/messages, type: invalid_request_error)", "seconds": {"research": 0.1}, "cost_usd": 0.0}
