@@ -84,3 +84,9 @@ date,sector,movie,state,research_s,review_s,script_s,edit_s,post_s,calls,input_t
 2026-12-31,ai_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
 2026-12-31,world_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
 2026-12-31,creative,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2027-01-01,cinema_short,,failed,0.3,0,0,0,0,0,0,0,0,0.0
+2027-01-01,cricket,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2027-01-01,sports,,failed,0.2,0,0,0,0,0,0,0,0,0.0
+2027-01-01,ai_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2027-01-01,world_news,,failed,0.1,0,0,0,0,0,0,0,0,0.0
+2027-01-01,creative,,failed,0.1,0,0,0,0,0,0,0,0,0.0
