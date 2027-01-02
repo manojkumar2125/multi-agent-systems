@@ -1,0 +1,97 @@
+# Canadian personal finance, January 2027.  Format:  date | topic | youtube (yes/no) | optional ETF comparison
+# "yes" days are also uploaded to YouTube. Other days are rendered only, so you can post them on your other platform.
+# A comparison becomes a second, longer YouTube video that day.
+2027-01-01 | 2027 room is OPEN: what new contribution room means | yes |
+2027-01-02 | Automate January: set up your money to run itself | no |
+2027-01-03 | Myth: New Year's resolutions always fail | no |
+2027-01-04 | The 50/30/20 budget reset | yes | XEQT vs XGRO
+2027-01-05 | Net worth snapshot: how to add it up in 10 minutes | no |
+2027-01-06 | Subscription audit: find what you forgot you pay for | no |
+2027-01-07 | Emergency fund checkup | yes |
+2027-01-08 | AI money tools: what helps and what to avoid | no |
+2027-01-09 | Fintech apps vs big banks in Canada | no |
+2027-01-10 | Myth: You need a budgeting app | yes |
+2027-01-11 | Credit score checkup in Canada | no |
+2027-01-12 | The $1,000 starter emergency fund | no |
+2027-01-13 | Sinking funds: save for known costs | yes | VFV vs VUN
+2027-01-14 | Grocery reset: cut the bill without extreme couponing | no |
+2027-01-15 | The no-spend weekend | no |
+2027-01-16 | Side hustle math: what you really keep after tax | yes |
+2027-01-17 | Myth: Small savings don't matter | no |
+2027-01-18 | FHSA in 2027: using and carrying forward room | no |
+2027-01-19 | First-home math: what you need beyond the down payment | yes |
+2027-01-20 | Rent vs buy in Canada | no |
+2027-01-21 | The 72-hour rule before a big purchase | no |
+2027-01-22 | Bank fees audit | yes | QQC vs TEC
+2027-01-23 | HISA rates: what to compare | no |
+2027-01-24 | Myth: Investing is gambling | no |
+2027-01-25 | TFSA 2027 master plan | yes |
+2027-01-26 | RESP 2027: grants and how they work | no |
+2027-01-27 | Kids' money systems: teaching children about money | no |
+2027-01-28 | Insurance audit: what to review each year | yes | ZAG vs XBB
+2027-01-29 | Will checkup: what to confirm you have | no |
+2027-01-30 | February RRSP preview | no |
+2027-01-31 | Myth: RRSP always beats TFSA | yes |
+
+# ---- February 2027: tax season starts ----
+2027-02-01 | Tax season starts: what documents to gather | no |
+2027-02-02 | CRA My Account: set it up in 10 minutes | no |
+2027-02-03 | Your T4, T5 and other slips explained | yes | VEQT vs XEQT
+2027-02-04 | RRSP deadline countdown: a simple plan | no |
+2027-02-05 | Tax credits people forget to claim | no |
+2027-02-06 | Home office expenses: who can claim | yes |
+2027-02-07 | Myth: A big refund means you did it right | no |
+2027-02-08 | Childcare expenses and the Canada Child Benefit | no |
+2027-02-09 | Medical expenses and tuition credits | yes | XIC vs VCN
+2027-02-10 | Valentine's budget: spend on purpose | no |
+2027-02-11 | Phone and internet bill audit | no |
+2027-02-12 | Spousal RRSP: who it helps | yes |
+2027-02-13 | Myth: Credit cards are always bad | no |
+2027-02-14 | Love and money: talking about it as a couple | no |
+2027-02-15 | Debt payoff: avalanche vs snowball | yes |
+2027-02-16 | Credit card interest: what you really pay | no |
+2027-02-17 | Line of credit vs credit card | no |
+2027-02-18 | Sending money abroad: compare the fees | yes | XAW vs VXC
+2027-02-19 | Newcomers: how to build a Canadian credit history | no |
+2027-02-20 | Utility bills: where people overpay | no |
+2027-02-21 | Home Buyers' Plan: how the RRSP withdrawal works | yes |
+2027-02-22 | Car costs: the true monthly number | no |
+2027-02-23 | Myth: You need a lot of money to start investing | no |
+2027-02-24 | Student loans in Canada: repayment basics | yes |
+2027-02-25 | Insurance renewal: how to shop your rates | no |
+2027-02-26 | Pension income splitting basics | no |
+2027-02-27 | RRSP deadline: the final weekend checklist | yes | VBAL vs XBAL
+2027-02-28 | Month-end money review | no |
+
+# ---- March 2027: RRSP deadline, then investing basics ----
+2027-03-01 | Last day: the RRSP contribution deadline | yes |
+2027-03-02 | Tax filing tips: avoid the common mistakes | no |
+2027-03-03 | TFSA withdrawals: when room comes back | no |
+2027-03-04 | Index funds: what they are in plain English | yes | VFV vs XUU
+2027-03-05 | FHSA vs RRSP for a first home | no |
+2027-03-06 | Emergency fund reset after tax season | no |
+2027-03-07 | ETFs vs mutual funds: the fee difference | yes |
+2027-03-08 | MER explained: how fees shrink your returns | no |
+2027-03-09 | Robo-advisor vs DIY investing | no |
+2027-03-10 | Asset allocation basics | yes |
+2027-03-11 | Rebalancing: when and why | no |
+2027-03-12 | Risk tolerance: how to figure yours out | no |
+2027-03-13 | What to do when the market drops | yes | XDV vs ZDV
+2027-03-14 | Myth: Dividend stocks are always safer | no |
+2027-03-15 | Inflation and your savings | no |
+2027-03-16 | GIC ladder: how it works | yes |
+2027-03-17 | HISA vs GIC: which fits which goal | no |
+2027-03-18 | Bonds for beginners | no |
+2027-03-19 | Dollar-cost averaging explained | yes |
+2027-03-20 | Spring cleaning budget | no |
+2027-03-21 | Mortgage renewal checkup | no |
+2027-03-22 | Car buying vs leasing math | yes | VAB vs ZAG
+2027-03-23 | Credit card rewards: when points are worth it | no |
+2027-03-24 | The real cost of moving | no |
+2027-03-25 | Travel budget without debt | yes |
+2027-03-26 | Capital gains tax basics in Canada | no |
+2027-03-27 | Myth: Paying off the mortgage fast is always best | no |
+2027-03-28 | Dividends and taxes: the basics | yes | VGRO vs XGRO
+2027-03-29 | Side income and taxes: what to set aside | no |
+2027-03-30 | Financial goals for the next 12 months | no |
+2027-03-31 | Quarter-end money review | yes |

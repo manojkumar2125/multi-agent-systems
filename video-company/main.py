@@ -5,6 +5,7 @@
   python main.py run --upload         make and upload (private by default)
   python main.py run --sector cricket  run one sector, even if it is switched off
   python main.py report               main head checks all sectors
+  python main.py demo --date 2027-01-04  test a future day from the finance calendar
   python main.py login main           connect your YouTube channel
 """
 import argparse
@@ -25,7 +26,11 @@ p.add_argument("command", choices=["demo", "run", "report", "login"])
 p.add_argument("channel", nargs="?", choices=sorted({s["channel"] for s in cfg["sectors"].values()}))
 p.add_argument("--sector", choices=list(cfg["sectors"]))
 p.add_argument("--upload", action="store_true")
+p.add_argument("--date", help="pretend today is this date, e.g. 2027-01-04")
 a = p.parse_args()
+if a.date:
+    from datetime import date as _d
+    heads.set_day(_d.fromisoformat(a.date))
 
 if a.command == "login":
     if not a.channel:

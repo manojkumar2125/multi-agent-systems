@@ -10,8 +10,38 @@ from pathlib import Path
 from . import editor, poster
 
 
+_day = None
+
+
+def set_day(d):
+    """Pretend today is d (for testing ahead of time)."""
+    global _day
+    _day = d
+
+
+def today():
+    return _day or date.today()
+
+
 def day_dir(demo):
-    return Path("output") / ("demo" if demo else "") / str(date.today())
+    return Path("output") / ("demo" if demo else "") / str(today())
+
+
+def topic_for(path, day):
+    """Read the calendar file. Line format: date | topic | yes/no | optional comparison."""
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [x.strip() for x in line.split("|")] + ["", "", "", ""]
+        if parts[0] == str(day):
+            return {"topic": parts[1], "yt": parts[2].lower() == "yes", "extra": parts[3]}
+    return None
+
+
+def planned_label(s):
+    item = topic_for(s["topics"], today())
+    return item, (item[s.get("topic_field", "topic")] if item else "")
 
 
 def past_titles(root, key):
@@ -38,6 +68,14 @@ def next_movie(root, key, path):
 
 
 def sector_head(key, s, cfg, agents, demo, upload):
+    item, label = None, ""
+    if s.get("topics"):
+        item, label = planned_label(s)
+        if not label:
+            print(f"[{key}] nothing planned for {today()}, skipping")
+            return
+        if s.get("topic_field", "topic") == "topic":
+            upload = upload and item["yt"]   # other days are built but not uploaded to YouTube
     folder = day_dir(demo) / key
     folder.mkdir(parents=True, exist_ok=True)
     sf = folder / "status.json"
@@ -65,6 +103,9 @@ def sector_head(key, s, cfg, agents, demo, upload):
                 movie = next_movie(day_dir(demo), key, s["movies"])
                 s = {**s, "brief": f"{s['brief']}\nThe movie: {movie}"}
                 print(f"[{key}] movie: {movie}")
+            elif label:
+                s = {**s, "brief": f"{s['brief']}\nToday's topic: {label}"}
+                print(f"[{key}] topic: {label}")
             for attempt in range(cfg["max_retries"] + 1):
                 step = "research"
                 print(f"[{key}] research (try {attempt + 1})")
@@ -103,7 +144,9 @@ def sector_head(key, s, cfg, agents, demo, upload):
             print(f"[{key}] edit")
             with timed("edit"):
                 editor.build(script, s, folder, demo)
-            st = {"rendered": True, "title": script["title"], "state": "rendered", "movie": movie}
+            st = {"rendered": True, "title": script["title"], "state": "rendered", "movie": movie,
+                  "topic": label or None,
+                  "render_only": bool(item and not item["yt"] and s.get("topic_field", "topic") == "topic")}
             sf.write_text(json.dumps(st))
         if upload:
             step = "post"
@@ -130,7 +173,7 @@ def sector_head(key, s, cfg, agents, demo, upload):
             w.writerow(["date", "sector", "movie", "state", "research_s", "review_s", "script_s", "edit_s",
                         "post_s", "calls", "input_tokens", "output_tokens", "searches", "usd"])
         u = agents.usage
-        w.writerow([date.today(), key, st.get("movie", ""), st["state"]] +
+        w.writerow([today(), key, st.get("movie") or st.get("topic") or "", st["state"]] +
                    [times.get(x, 0) for x in ("research", "review", "script", "edit", "post")] +
                    [u["calls"], u["input"], u["output"], u["searches"], cost])
 
@@ -144,9 +187,13 @@ def extra(st):
 def main_head(cfg, demo):
     root = day_dir(demo)
     root.mkdir(parents=True, exist_ok=True)
-    lines, posted = [], 0
+    lines, posted, planned = [], 0, 0
     for key, s in cfg["sectors"].items():
         sf = root / key / "status.json"
+        if not sf.exists() and s.get("topics") and not planned_label(s)[1]:
+            continue   # nothing was planned for this sector today
+        if not (sf.exists() and json.loads(sf.read_text()).get("render_only")):
+            planned += 1
         if not sf.exists():
             lines.append(f"- MISSING  {s['name']}: no report from sector head")
             continue
@@ -159,11 +206,13 @@ def main_head(cfg, demo):
             posted += ok
             lines.append(f"- {'POSTED ' if ok else 'PROBLEM'}  {s['name']}: {st['title']} "
                          f"https://youtu.be/{st['video_id']} ({detail}){extra(st)}")
+        elif st.get("render_only") and st.get("state") == "rendered":
+            lines.append(f"- READY   {s['name']}: {st['title']} (not for YouTube today, video is in {root / key}){extra(st)}")
         elif st.get("state") == "failed":
             lines.append(f"- FAILED   {s['name']}: {st['error']}{extra(st)}")
         else:
             lines.append(f"- NOT POSTED  {s['name']}: {st.get('title')} (video is ready in {root / key}){extra(st)}")
-    report = (f"# Main head report, {date.today()}\n\nVerified on YouTube: {posted} of "
-              f"{len(cfg['sectors'])}\n\n" + "\n".join(lines) + "\n")
+    report = (f"# Main head report, {today()}\n\nVerified on YouTube: {posted} of "
+              f"{planned}\n\n" + "\n".join(lines) + "\n")
     (root / "report.md").write_text(report)
     print("\n" + report)

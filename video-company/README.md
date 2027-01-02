@@ -83,3 +83,15 @@ schedule) until your API project passes their audit: apply at the YouTube API Se
 Every video adds a row to `output/usage.csv` (seconds per step, tokens, web searches, dollars), and the main
 head report shows each video's cost and its slowest step. Prices are in `config.yaml` (`prices:`). The dollar
 figure is an estimate from token counts; your Claude billing page is the source of truth.
+
+## Finance calendar (Canadian money topics)
+`topics_finance.txt` holds one line per day: `date | topic | yes/no | optional ETF comparison`.
+- `finance_short` makes that day's Short. It uploads to YouTube only when the line says `yes`; other days the
+  video is built and listed as READY in the report, for you to post elsewhere.
+- `finance_compare` runs only on days with a comparison and makes a longer video for YouTube.
+- On days with no line, both do nothing. Test a future day for free: `python main.py demo --date 2027-01-04`
+- Own channel: `python main.py login finance`. For GitHub, save `secrets/token_finance.json` as the secret
+  `YOUTUBE_TOKEN_FINANCE`. Without that secret the daily run builds videos but does not upload.
+- All other sectors are switched off in `config.yaml` (`enabled: false`).
+- Scripts are education only and end with "This is education, not financial advice." Check every figure before a
+  video goes public.
