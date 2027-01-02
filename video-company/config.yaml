@@ -16,10 +16,39 @@ voice_rate: "+15%"        # speaking speed for every sector (edge-tts): "+0%" no
 platform: youtube
 
 sectors:
+  # FINANCE ONLY for now. The other sectors are switched off (enabled: false), not deleted.
+  # Canadian money topics come from topics_finance.txt (own channel "finance", own login). A finance sector
+  # does nothing on days that have no line in that file.
+  finance_short:
+    enabled: true
+    name: Money topic of the day (Short)
+    channel: finance
+    topics: topics_finance.txt
+    topic_field: topic
+    brief: &fin_brief Research today's topic for a Canadian audience. Use only official or primary sources (Canada.ca and CRA pages, FCAC, Bank of Canada, the bank or fund provider's own page). Give every number with its source and the date it applies to. If a 2027 figure has not been announced, say so instead of guessing.
+    style: &fin_style |
+      Education only, never personal advice. Do not tell the viewer what to buy or do; explain how it works and the trade-offs.
+      Open with a relatable money moment, then the point. Use only figures from the brief, each with "as of" wording.
+      The description must list the source links and end with: "This is education, not financial advice."
+      The last sentence spoken must be: "This is education, not financial advice."
+    words: 160
+    format: short
+    voice: en-CA-ClaraNeural
+  finance_compare:
+    enabled: true
+    name: ETF comparison (long)
+    channel: finance
+    topics: topics_finance.txt
+    topic_field: extra
+    brief: *fin_brief
+    style: *fin_style
+    words: 700
+    format: landscape
+    voice: en-CA-LiamNeural
   # Turn a sector on or off with "enabled". For 8-minute videos instead of Shorts,
   # set cinema_short to false and cinema_long to true.
   cinema_short:
-    enabled: true
+    enabled: false
     name: Movie story (60s Short)
     channel: main
     movies: movies.txt
@@ -46,7 +75,7 @@ sectors:
     format: landscape
     voice: en-IN-PrabhatNeural
   cricket:
-    enabled: true
+    enabled: false
     name: Cricket
     channel: main
     brief: A match recap or player story from the last 24 hours.
@@ -54,7 +83,7 @@ sectors:
     format: short
     voice: en-IN-NeerjaNeural
   sports:
-    enabled: true
+    enabled: false
     name: Trending sports
     channel: main
     brief: The single biggest non-cricket sports story of the day.
@@ -62,7 +91,7 @@ sectors:
     format: short
     voice: en-US-GuyNeural
   ai_news:
-    enabled: true
+    enabled: false
     name: AI news
     channel: main
     brief: The top 3 AI news stories from the last 24 hours and why they matter.
@@ -70,7 +99,7 @@ sectors:
     format: landscape
     voice: en-US-AriaNeural
   world_news:
-    enabled: true
+    enabled: false
     name: World news
     channel: main
     brief: 5 world headlines from the last 24 hours, explained neutrally.
@@ -78,7 +107,7 @@ sectors:
     format: landscape
     voice: en-GB-RyanNeural
   creative:
-    enabled: true
+    enabled: false
     review: false   # skip the fact checker for this sector (saves one search-heavy call per video)
     name: Creative things
     channel: main

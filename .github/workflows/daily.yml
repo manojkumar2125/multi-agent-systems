@@ -46,17 +46,19 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_TOKEN_FINANCE: ${{ secrets.YOUTUBE_TOKEN_FINANCE }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$MODEL_API_KEY" ]; then
             echo "::error::Add the MODEL_API_KEY (Muse) or ANTHROPIC_API_KEY secret in Settings > Secrets and variables > Actions"
             exit 1
           fi
-          if [ -n "$YOUTUBE_TOKEN" ]; then
-            mkdir -p secrets
-            printf '%s' "$YOUTUBE_TOKEN" > secrets/token_main.json
+          mkdir -p secrets
+          [ -n "$YOUTUBE_TOKEN" ] && printf '%s' "$YOUTUBE_TOKEN" > secrets/token_main.json
+          [ -n "$YOUTUBE_TOKEN_FINANCE" ] && printf '%s' "$YOUTUBE_TOKEN_FINANCE" > secrets/token_finance.json
+          if [ -n "$YOUTUBE_TOKEN_FINANCE" ]; then
             python main.py run --upload ${SECTOR:+--sector "$SECTOR"}
           else
-            echo "No YOUTUBE_TOKEN secret yet: making the video without uploading"
+            echo "No YOUTUBE_TOKEN_FINANCE secret yet: making the video without uploading"
             python main.py run ${SECTOR:+--sector "$SECTOR"}
           fi
 
